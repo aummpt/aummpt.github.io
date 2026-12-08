@@ -6,5 +6,6 @@ NICKNAME:Aumm
 ORG:MD Healthcare Co. Ltd.
 TEL;TYPE=CELL:+66866276149
 EMAIL;TYPE=INTERNET,WORK:pasitpong@md-health.co.th
-NOTE:LINE ID: aummpt
+item1.URL:https://line.me/ti/p/~aummpt
+item1.X-ABLabel:LINE
 END:VCARD
