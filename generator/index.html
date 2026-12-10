@@ -154,14 +154,14 @@ function readCard() {
   const waMode = value("wa");
   const other = waMode === "other" ? international(value("other")) : "";
   const waNumber = waMode === "same" ? phone : other;
-  const lineId = value("lineId");
+  const lineId = value("lineId").replace(/^[@~](?=[\w.-])/, "");
   const lineText = value("lineLink");
   const lineCandidate = webUrl(lineText, true);
   const lineAdd = lineCandidate?.protocol === "https:" && !lineCandidate.port &&
     ["line.me", "lin.ee"].includes(lineCandidate.hostname) && lineCandidate.pathname !== "/" ? lineCandidate.href : "";
-  const validLineId = /^@?[\w.-]+$/.test(lineId);
+  const validLineId = /^[\w.-]+$/.test(lineId);
   const line = lineText ? lineAdd : validLineId ?
-    "https://line.me/R/ti/p/" + encodeURIComponent(lineId.startsWith("@") ? lineId : "@" + lineId) : "";
+    "https://line.me/ti/p/~" + encodeURIComponent(lineId) : "";
   const website = webUrl(value("website"), true)?.href || "";
   const base = webUrl(value("base"));
   const validBase = base && !base.search && !base.hash;
