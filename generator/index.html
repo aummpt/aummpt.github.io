@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MD Healthcare | Digital Business Card Studio</title>
+<style id="card-style">
+.card{--tone:#31767d;--deep:#26646c;--mist:#e2f1ef;background:#fff;border-top:6px solid var(--tone);border-radius:24px;overflow:hidden;color:#1d3439;box-shadow:0 16px 36px #255b6511;text-align:center;overflow-wrap:anywhere;padding:32px clamp(16px,6vw,24px)}
+.card[data-theme="navy"]{--tone:#315b90;--deep:#274d7e;--mist:#e7eef9}
+.card[data-theme="plum"]{--tone:#80517b;--deep:#6e4068;--mist:#f6eaf4}
+.card-head{margin-bottom:28px}
+.avatar{width:88px;height:88px;background:var(--mist);margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;color:var(--tone);font-size:36px;font-weight:750;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.card h1,.card h3{font-size:32px;line-height:1.15;margin:0 0 6px;color:var(--tone)}
+.card p{margin:8px 0 0}
+.card .full-name{font-size:20px;font-weight:750;line-height:1.25}
+.card .org,.card .role,.card .card-footer{color:#506165}
+.card-links{display:grid;gap:10px}
+.card-links a{display:grid;place-items:center;min-height:50px;padding:10px 12px;border-radius:12px;background:var(--mist);color:var(--deep);font-weight:700;text-decoration:none;line-height:1.35}
+.card-links .save{background:var(--tone);color:white}
+.card-links a:hover{text-decoration:underline}
+.card .card-footer{margin-top:27px;font-size:10px;letter-spacing:.21em}
+</style>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,"Thonburi",sans-serif;color:#18322e;background:#f1f6f3;font-size:16px;line-height:1.5;--brand:#075e50;--edge:#ccdcd5}
+body{margin:0}
+header{background:#093c34;color:#fff;border-bottom:4px solid #51b29a}
+.mast{max-width:1100px;margin:auto;padding:28px 24px}
+.brand{display:flex;align-items:center;gap:10px;color:#bdebdc;font-weight:750;font-size:14px}
+.mark{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#bdebdc;color:#093c34;font-size:20px;line-height:1}
+header h1{font-size:clamp(25px,4.5vw,41px);letter-spacing:-.035em;line-height:1.15;margin:13px 0 4px}
+header p{margin:7px 0 0;color:#d4e7e1}
+main{max-width:1100px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:white;border:1px solid #dbe7e0;border-radius:21px;padding:20px;min-width:0}
+h2{font-size:20px;margin:0 0 12px;line-height:1.3}
+fieldset{min-width:0;border:0;padding:0;margin:0}
+fieldset+fieldset{border-top:1px solid #e4ece7;margin-top:16px;padding-top:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.wide{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:680;min-width:0}
+input,select,button{font:inherit}
+input,select{display:block;margin-top:4px;padding:8px 11px;width:100%;min-height:44px;border:1px solid var(--edge);border-radius:9px;background:#f8fbf9;color:#18322e}
+input[type=file]{padding:6px}
+small,.muted{color:#486258;font-size:13px}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--edge);background:#f4faf7;color:#153c33;padding:8px 13px;min-height:44px;font-weight:700}
+button.primary{background:var(--brand);color:white;border-color:var(--brand)}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #177d68;outline-offset:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.right{display:grid;gap:16px;min-width:0}
+.output{margin-top:10px;overflow-wrap:anywhere}
+#status{min-height:1.5em;font-size:14px;margin:8px 0 0}
+canvas{width:152px;height:152px;image-rendering:pixelated;display:block;margin:10px auto 0}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:14px;gap:14px}.mast{padding:22px 16px}.panel{padding:16px}}
+@media(max-width:460px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="mast">
+<div class="brand"><span class="mark" aria-hidden="true">+</span> MD Healthcare</div>
+<h1>Digital Business Card Studio</h1>
+<p>สร้างนามบัตรพนักงานสำหรับแชร์ลิงก์และเขียน NFC</p>
+</div></header>
+<main>
+<section class="panel" aria-labelledby="form-title">
+<h2 id="form-title">ข้อมูลนามบัตร</h2>
+<form id="editor">
+<fieldset class="fields" aria-label="ข้อมูลพนักงาน">
+<label>ชื่อเล่น * <input name="nick" maxlength="48" required placeholder="เช่น May"></label>
+<label>ชื่อ–นามสกุล * <input name="full" maxlength="120" required placeholder="ชื่อและนามสกุล"></label>
+<label>บริษัท <input name="org" maxlength="120" value="MD Healthcare Co. Ltd."></label>
+<label>ตำแหน่ง <input name="role" maxlength="100"></label>
+<label>โทรศัพท์ * <input name="phone" type="tel" maxlength="32" required placeholder="081 234 5678"><small id="normalized"></small></label>
+<label>อีเมล <input name="email" type="email" maxlength="160" placeholder="name@example.com"></label>
+</fieldset>
+<fieldset class="fields" aria-label="ช่องทางติดต่อ">
+<label>LINE ID <input name="lineId" maxlength="80" placeholder="เช่น mdhealthcare" autocapitalize="off"></label>
+<label>ลิงก์เพิ่มเพื่อน LINE <input name="lineLink" inputmode="url" maxlength="400" placeholder="https://line.me/ti/p/…"><small>ใช้ลิงก์นี้ก่อน LINE ID เมื่อกรอกทั้งสองช่อง</small></label>
+<label>WhatsApp
+<select name="wa"><option value="same">ใช้เบอร์เดียวกับโทรศัพท์</option><option value="other">ใช้เบอร์อื่น</option><option value="none">ไม่ระบุ</option></select></label>
+<label id="other-field" hidden>เบอร์ WhatsApp <input name="other" type="tel" maxlength="32" placeholder="+66…"></label>
+<label class="wide">เว็บไซต์ <input name="website" inputmode="url" maxlength="400" placeholder="https://example.com"></label>
+</fieldset>
+<fieldset class="fields" aria-label="รูปแบบและการเผยแพร่">
+<label>ธีม <select name="theme"><option value="teal">MD Healthcare Teal</option><option value="navy">Navy</option><option value="plum">Plum</option></select></label>
+<label>รูปโปรไฟล์ <input name="photo" type="file" accept="image/*"></label>
+<div class="wide actions" id="photo-actions" hidden><button type="button" id="remove-photo">ลบรูป</button><small id="photo-status" role="status"></small></div>
+<label class="wide">URL หลักสำหรับลงนามบัตร <input name="base" type="url" required maxlength="400" value="https://aummpt.github.io/"><small>ระบบจะต่อท้ายด้วยชื่อโฟลเดอร์จากชื่อเล่น เช่น /may/</small></label>
+</fieldset>
+<div class="actions"><button type="reset">ล้างฟอร์ม</button></div>
+</form>
+</section>
+<div class="right">
+<section class="panel" aria-labelledby="preview-title">
+<h2 id="preview-title">ตัวอย่างนามบัตร</h2>
+<div id="preview"></div>
+</section>
+<section class="panel" aria-labelledby="export-title">
+<h2 id="export-title">ดาวน์โหลดและแชร์</h2>
+<div class="actions">
+<button type="button" class="primary" id="zip">ดาวน์โหลด ZIP</button>
+<button type="button" id="html">HTML</button>
+<button type="button" id="vcf">vCard</button>
+</div>
+<div class="output">
+<label>URL สำหรับ NFC <input id="nfc" type="text" readonly placeholder="กรอกชื่อเล่นเพื่อสร้าง URL"></label>
+<div class="actions"><button type="button" id="copy">คัดลอก URL</button><button type="button" id="qr" aria-expanded="false" aria-controls="qr-area">แสดง QR</button></div>
+<div id="qr-area" hidden>
+<canvas id="qr-image" role="img" aria-label="QR Code สำหรับ URL นามบัตร"></canvas>
+<div class="actions"><button type="button" id="qr-download">บันทึก QR เป็น PNG</button></div>
+</div>
+<p id="status" role="status"></p>
+</div>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const editor = $("editor");
+const fields = editor.elements;
+const encoder = new TextEncoder();
+let photo = "";
+let photoRequest = 0;
+let photoBusy = false;
+
+function international(value) {
+  const cleaned = value.trim().replace(/[๐-๙]/g, digit => String(digit.charCodeAt(0) - 3664))
+    .replace(/[\s().-]/g, "").replace(/^00/, "+");
+  if (/^0\d{8,9}$/.test(cleaned)) return "+66" + cleaned.slice(1);
+  if (/^\+?66[1-9]\d{7,8}$/.test(cleaned)) return "+" + cleaned.replace(/^\+/, "");
+  if (/^\+[1-9]\d{7,14}$/.test(cleaned) && !cleaned.startsWith("+66")) return cleaned;
+  return "";
+}
+
+function webUrl(value, allowBare = false) {
+  if (!value || /[\s\\]/.test(value)) return null;
+  const candidate = allowBare && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? "https://" + value : value;
+  try {
+    const url = new URL(candidate);
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url;
+  } catch {}
+  return null;
+}
+
+function readCard() {
+  const value = name => fields[name].value.trim();
+  const nick = value("nick");
+  const folder = nick.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-|-$/g, "");
+  const phone = international(value("phone"));
+  const waMode = value("wa");
+  const other = waMode === "other" ? international(value("other")) : "";
+  const waNumber = waMode === "same" ? phone : other;
+  const lineId = value("lineId");
+  const lineText = value("lineLink");
+  const lineCandidate = webUrl(lineText, true);
+  const lineAdd = lineCandidate?.protocol === "https:" && !lineCandidate.port &&
+    ["line.me", "lin.ee"].includes(lineCandidate.hostname) && lineCandidate.pathname !== "/" ? lineCandidate.href : "";
+  const validLineId = /^@?[\w.-]+$/.test(lineId);
+  const line = lineText ? lineAdd : validLineId ?
+    "https://line.me/R/ti/p/" + encodeURIComponent(lineId.startsWith("@") ? lineId : "@" + lineId) : "";
+  const website = webUrl(value("website"), true)?.href || "";
+  const base = webUrl(value("base"));
+  const validBase = base && !base.search && !base.hash;
+  fields.nick.setCustomValidity(folder && !["generator", "index-html"].includes(folder) ? "" : "กรุณาระบุชื่อเล่นที่ใช้เป็นชื่อโฟลเดอร์ได้ และไม่ซ้ำกับชื่อ generator");
+  fields.full.setCustomValidity(value("full") ? "" : "กรุณากรอกชื่อ–นามสกุล");
+  fields.phone.setCustomValidity(phone ? "" : "กรอกเบอร์ไทยขึ้นต้นด้วย 0 หรือเบอร์พร้อมรหัสประเทศ เช่น +66812345678");
+  fields.other.required = waMode === "other";
+  fields.other.setCustomValidity(waMode !== "other" || other ? "" : "กรุณากรอกเบอร์ WhatsApp ให้ถูกต้อง");
+  fields.lineId.setCustomValidity(lineText || !lineId || validLineId ? "" : "LINE ID ใช้ตัวอักษรอังกฤษ ตัวเลข จุด ขีด หรือขีดล่าง");
+  fields.lineLink.setCustomValidity(!lineText || lineAdd ? "" : "กรุณาใช้ลิงก์ HTTPS จาก line.me หรือ lin.ee");
+  fields.website.setCustomValidity(!value("website") || website ? "" : "กรุณากรอก URL เว็บไซต์ที่ถูกต้อง");
+  fields.base.setCustomValidity(validBase ? "" : "กรุณากรอก URL หลักที่ขึ้นต้นด้วย https:// หรือ http://");
+  return {
+    nick, folder, phone, line, lineId: validLineId ? lineId : "", website, photo, waMode,
+    full: value("full"), org: value("org"), role: value("role"), theme: value("theme"),
+    email: fields.email.validity.valid ? value("email") : "",
+    wa: waNumber ? "https://wa.me/" + waNumber.slice(1) : "",
+    nfc: validBase && folder && fields.nick.validity.valid ? base.href.replace(/\/$/, "") + "/" + encodeURIComponent(folder) + "/" : ""
+  };
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+}
+
+function cardMarkup(data, preview = false) {
+  const h = escapeHtml;
+  const heading = preview ? "h3" : "h1";
+  const initial = Array.from(data.nick || data.full || "?")[0].toUpperCase();
+  const avatar = data.photo ? `<img src="${h(data.photo)}" alt="">` : h(initial);
+  const displayPhone = data.phone
+    .replace(/^(\+66)(\d{2})(\d{3})(\d{4})$/, "$1 $2 $3 $4")
+    .replace(/^(\+66)(\d)(\d{3})(\d{4})$/, "$1 $2 $3 $4");
+  const links = [
+    ["Save Contact", "contact.vcf"],
+    ["Call · " + displayPhone, data.phone && "tel:" + data.phone],
+    ["Email · " + data.email, data.email && "mailto:" + encodeURIComponent(data.email).replace(/%40/g, "@")],
+    ["LINE · " + (data.lineId || "Add Friend"), data.line],
+    ["WhatsApp · Chat", data.wa],
+    ["Website", data.website]
+  ];
+  const buttons = links.map(([label, href], index) => {
+    if (!href) return "";
+    const target = preview && index === 0 ? "#" : href;
+    return `<a${index === 0 ? ' class="save"' : ""} href="${h(target)}">${h(label)}</a>`;
+  }).join("");
+  return `<article class="card" lang="en" data-theme="${h(data.theme)}">
+    <div class="card-head"><div class="avatar">${avatar}</div>
+    <${heading}>${h(data.nick || "Nickname")}</${heading}>
+    <p class="full-name">${h(data.full || (preview ? "Full Name" : ""))}</p>
+    ${data.role ? `<p class="role">${h(data.role)}</p>` : ""}
+    ${data.org ? `<p class="org">${h(data.org)}</p>` : ""}</div>
+    <div class="card-links">${buttons}</div>
+    <footer class="card-footer">DIGITAL BUSINESS CARD</footer>
+  </article>`;
+}
+
+function refresh() {
+  const data = readCard();
+  $("other-field").hidden = data.waMode !== "other";
+  $("normalized").textContent = data.phone ? "รูปแบบสากล " + data.phone : "";
+  $("preview").innerHTML = cardMarkup(data, true);
+  if ($("nfc").value !== data.nfc) closeQr();
+  $("nfc").value = data.nfc;
+  $("status").textContent = "";
+  return data;
+}
+
+function cardPage(data) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(data.nick + " | " + data.full)}</title>
+<style>${$("card-style").textContent}
+*{box-sizing:border-box}body{margin:0;background:#ecf4f4;font:16px/1.5 system-ui,Thonburi,sans-serif}
+main{display:grid;align-content:safe center;min-height:100vh;min-height:100svh;max-width:488px;margin:0 auto;padding:24px clamp(16px,6vw,24px)}
+a:focus-visible{outline:3px solid #177d68;outline-offset:3px}
+</style></head><body><main>${cardMarkup(data)}</main></body></html>\n`;
+}
+
+function vCard(data) {
+  const escape = value => value.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/[;,]/g, "\\$&");
+  const lines = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + escape(data.full),
+    "N:;" + escape(data.full) + ";;;", "NICKNAME:" + escape(data.nick)];
+  if (data.org) lines.push("ORG:" + escape(data.org));
+  if (data.role) lines.push("TITLE:" + escape(data.role));
+  lines.push("TEL;TYPE=CELL:" + data.phone);
+  if (data.email) lines.push("EMAIL;TYPE=INTERNET:" + escape(data.email));
+  if (data.website) lines.push("URL:" + data.website);
+  if (data.line) lines.push("item1.URL:" + data.line, "item1.X-ABLabel:LINE");
+  if (data.wa) lines.push("item2.URL:" + data.wa, "item2.X-ABLabel:WhatsApp");
+  if (data.photo) lines.push("PHOTO;ENCODING=b;TYPE=JPEG:" + data.photo.split(",")[1]);
+  lines.push("END:VCARD");
+  return lines.map(line => {
+    // Fold at 75 UTF-8 bytes without splitting a character.
+    let length = 0;
+    let folded = "";
+    for (const char of line) {
+      const size = encoder.encode(char).length;
+      if (length + size > 75) {
+        folded += "\r\n ";
+        length = 1;
+      }
+      folded += char;
+      length += size;
+    }
+    return folded;
+  }).join("\r\n") + "\r\n";
+}
+
+function makeZip(files) {
+  const locals = [], directory = [];
+  let offset = 0, directoryLength = 0;
+  const record = length => new DataView(new ArrayBuffer(length));
+  const write = (view, fields) => fields.forEach(([offset, value, bits]) =>
+    bits === 32 ? view.setUint32(offset, value, true) : view.setUint16(offset, value, true));
+
+  for (const [path, contents] of files) {
+    const name = encoder.encode(path), bytes = encoder.encode(contents);
+    let crc = -1;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    crc ^= -1;
+    const local = record(30), entry = record(46);
+    // ZIP stored entries, with UTF-8 filenames and a valid DOS date.
+    write(local, [[0,0x04034b50,32],[4,20],[6,0x800],[12,33],[14,crc,32],
+      [18,bytes.length,32],[22,bytes.length,32],[26,name.length]]);
+    write(entry, [[0,0x02014b50,32],[4,20],[6,20],[8,0x800],[14,33],[16,crc,32],
+      [20,bytes.length,32],[24,bytes.length,32],[28,name.length],[42,offset,32]]);
+    locals.push(local.buffer, name, bytes);
+    directory.push(entry.buffer, name);
+    offset += local.byteLength + name.length + bytes.length;
+    directoryLength += entry.byteLength + name.length;
+  }
+  const end = record(22);
+  write(end, [[0,0x06054b50,32],[8,files.length],[10,files.length],[12,directoryLength,32],[16,offset,32]]);
+  return new Blob([...locals, ...directory, end.buffer], {type:"application/zip"});
+}
+
+function download(contents, name, type) {
+  const blob = contents instanceof Blob ? contents : new Blob([contents], {type});
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 30000);
+}
+
+function exportCard(kind) {
+  const data = readCard();
+  if (!editor.reportValidity()) return;
+  if (photoBusy) {
+    $("status").textContent = "กำลังเตรียมรูปโปรไฟล์ กรุณารอสักครู่";
+    return;
+  }
+  if (kind === "html") download(cardPage(data), "index.html", "text/html;charset=utf-8");
+  if (kind === "vcf") download(vCard(data), "contact.vcf", "text/vcard;charset=utf-8");
+  if (kind === "zip") download(makeZip([
+    [data.folder + "/index.html", cardPage(data)],
+    [data.folder + "/contact.vcf", vCard(data)]
+  ]), data.folder + "-business-card.zip");
+  $("status").textContent = "เตรียมไฟล์ดาวน์โหลดแล้ว";
+}
+
+function clearPhoto() {
+  photoRequest++;
+  photo = "";
+  photoBusy = false;
+  fields.photo.value = "";
+  $("photo-actions").hidden = true;
+  $("photo-status").textContent = "";
+}
+
+async function loadPhoto() {
+  const file = fields.photo.files[0];
+  if (!file) return;
+  const request = ++photoRequest;
+  photo = "";
+  photoBusy = true;
+  $("photo-actions").hidden = false;
+  $("photo-status").textContent = "กำลังเตรียมรูป…";
+  refresh();
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    if (request !== photoRequest) return;
+    const size = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = Math.min(size, 480);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
+      size, size, 0, 0, canvas.width, canvas.height);
+    photo = canvas.toDataURL("image/jpeg", .86);
+    $("photo-status").textContent = "เพิ่มรูปแล้ว";
+  } catch {
+    if (request === photoRequest) {
+      fields.photo.value = "";
+      $("photo-status").textContent = "เปิดรูปนี้ไม่ได้ กรุณาลองไฟล์ JPG หรือ PNG";
+    }
+  } finally {
+    URL.revokeObjectURL(source);
+    if (request === photoRequest) {
+      photoBusy = false;
+      refresh();
+    }
+  }
+}
+
+async function copyUrl() {
+  const value = $("nfc").value;
+  if (!value) {
+    $("status").textContent = "กรุณาตรวจสอบชื่อเล่นและ URL หลัก";
+    return;
+  }
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(value);
+    copied = true;
+  } catch {
+    $("nfc").focus();
+    $("nfc").select();
+    $("nfc").setSelectionRange(0, value.length);
+    try { copied = document.execCommand("copy"); } catch {}
+  }
+  $("status").textContent = copied ? "คัดลอก URL แล้ว" : "เลือก URL แล้ว กดคัดลอกจากเบราว์เซอร์ได้เลย";
+}
+
+// QR Model 2, version 5-L, byte mode with a single Reed–Solomon block.
+function qrMatrix(url) {
+  const payload = encoder.encode(url);
+  if (payload.length > 106) return null;
+  const bits = [];
+  const append = (value, count) => {
+    for (let i = count - 1; i >= 0; i--) bits.push((value >>> i) & 1);
+  };
+  append(4, 4);
+  append(payload.length, 8);
+  for (const byte of payload) append(byte, 8);
+  append(0, 4);
+  const bytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    bytes.push(bits.slice(i, i + 8).reduce((byte, bit) => (byte << 1) | bit, 0));
+  }
+  for (let i = 0; bytes.length < 108; i++) bytes.push(i % 2 ? 0x11 : 0xec);
+  function multiply(x, y) {
+    let product = 0;
+    for (let i = 7; i >= 0; i--) {
+      product = (product << 1) ^ ((product >>> 7) * 0x11d);
+      if ((y >>> i) & 1) product ^= x;
+    }
+    return product;
+  }
+  const divisor = Array(26).fill(0);
+  divisor[25] = 1;
+  for (let i = 0, root = 1; i < 26; i++, root = multiply(root, 2)) {
+    for (let j = 0; j < 26; j++) divisor[j] = multiply(divisor[j], root) ^ (divisor[j + 1] || 0);
+  }
+  const remainder = Array(26).fill(0);
+  for (const byte of bytes) {
+    const factor = byte ^ remainder.shift();
+    remainder.push(0);
+    for (let i = 0; i < 26; i++) remainder[i] ^= multiply(divisor[i], factor);
+  }
+  const codewords = bytes.concat(remainder);
+
+  const size = 37;
+  const cells = Array.from({length:size}, () => Array(size).fill(null));
+  const set = (x, y, dark) => {
+    if (x >= 0 && y >= 0 && x < size && y < size) cells[y][x] = Number(dark);
+  };
+  for (let i = 0; i < size; i++) {
+    set(6, i, i % 2 === 0);
+    set(i, 6, i % 2 === 0);
+  }
+  for (const [x, y] of [[3,3],[33,3],[3,33]]) {
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -4; dx <= 4; dx++) {
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        set(x + dx, y + dy, distance !== 2 && distance !== 4);
+      }
+    }
+  }
+  for (let y = -2; y <= 2; y++) {
+    for (let x = -2; x <= 2; x++) set(30 + x, 30 + y, Math.max(Math.abs(x), Math.abs(y)) !== 1);
+  }
+
+  // Format information for error correction L and mask 0.
+  const format = i => (0x77c4 >>> i) & 1;
+  for (let i = 0; i < 6; i++) set(8, i, format(i));
+  set(8, 7, format(6));
+  set(8, 8, format(7));
+  set(7, 8, format(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, format(i));
+  for (let i = 0; i < 8; i++) set(size - 1 - i, 8, format(i));
+  for (let i = 8; i < 15; i++) set(8, size - 15 + i, format(i));
+  set(8, size - 8, 1);
+
+  let position = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right--;
+    for (let row = 0; row < size; row++) {
+      const y = ((right + 1) & 2) === 0 ? size - 1 - row : row;
+      for (const x of [right, right - 1]) {
+        if (cells[y][x] !== null) continue;
+        const bit = (codewords[position >>> 3] >>> (7 - (position & 7))) & 1;
+        cells[y][x] = bit ^ Number((x + y) % 2 === 0);
+        position++;
+      }
+    }
+  }
+  return cells;
+}
+
+function closeQr() {
+  $("qr-area").hidden = true;
+  $("qr").setAttribute("aria-expanded", "false");
+  $("qr").textContent = "แสดง QR";
+}
+
+function toggleQr() {
+  if (!$("qr-area").hidden) {
+    closeQr();
+    return;
+  }
+  const url = $("nfc").value;
+  if (!url) {
+    $("status").textContent = "กรุณาตรวจสอบชื่อเล่นและ URL หลัก";
+    return;
+  }
+  const modules = qrMatrix(url);
+  if (!modules) {
+    $("status").textContent = "URL ยาวเกิน 106 ไบต์สำหรับ QR ในหน้านี้ ยังสามารถคัดลอก URL ได้";
+    return;
+  }
+  const canvas = $("qr-image");
+  const scale = 8;
+  canvas.width = canvas.height = (modules.length + 8) * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#000";
+  modules.forEach((row, y) => row.forEach((dark, x) => {
+    if (dark) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+  }));
+  $("qr-area").hidden = false;
+  $("qr").setAttribute("aria-expanded", "true");
+  $("qr").textContent = "ซ่อน QR";
+  $("status").textContent = "";
+}
+
+editor.addEventListener("input", refresh);
+editor.addEventListener("submit", event => event.preventDefault());
+editor.addEventListener("reset", () => {
+  clearPhoto();
+  setTimeout(refresh, 0);
+});
+fields.photo.addEventListener("change", loadPhoto);
+$("remove-photo").addEventListener("click", () => {
+  clearPhoto();
+  refresh();
+  fields.photo.focus();
+});
+$("preview").addEventListener("click", event => {
+  const link = event.target.closest("a");
+  if (!link) return;
+  event.preventDefault();
+  if (link.classList.contains("save")) exportCard("vcf");
+});
+for (const kind of ["zip", "html", "vcf"]) $(kind).addEventListener("click", () => exportCard(kind));
+$("copy").addEventListener("click", copyUrl);
+$("qr").addEventListener("click", toggleQr);
+$("qr-download").addEventListener("click", () => {
+  const name = readCard().folder + "-qr.png";
+  $("qr-image").toBlob(blob => {
+    if (blob) download(blob, name, "image/png");
+  });
+});
+refresh();
+</script>
+</body>
+</html>
