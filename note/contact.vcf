@@ -6,7 +6,7 @@ NICKNAME:Note
 ORG:MD Healthcare Co. Ltd.
 TEL;TYPE=CELL:+66818163135
 EMAIL;TYPE=INTERNET,WORK:sriphong@md-health.co.th
-item1.TEL:+66818163135
+item1.URL:https://line.me/ti/p/~sriphong
 item1.X-ABLabel:LINE
 item2.URL:https://wa.me/66818163135
 item2.X-ABLabel:WhatsApp
